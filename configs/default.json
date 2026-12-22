@@ -1,0 +1,10 @@
+{
+  "data_dir": "data",
+  "targets_preset": "gap+edges-soc",
+  "delta": true,
+  "model": "hgb",
+  "features": "composition+structure",
+  "split": "cv",
+  "folds": 5,
+  "seed": 0
+}

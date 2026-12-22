@@ -1,0 +1,28 @@
+pk,formula,reason,nscf,last_delta,msg,ncalc
+8295,Fe2Ga2S5,scf,8,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+8825,Fe2Ga2S5,scf,8,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+9102,I12S2Sn8,other,8,1,Hartree energy is an abnormal value (NaN/Inf).,1
+10385,GeSb2Te4,other,12,6,CPASSERT failed,1
+10600,Bi2GeTe4,scf,9,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+10729,Ni2P2S6,scf,7,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+11102,Cr2P2Se6,other,13,10,CPASSERT failed,1
+12153,Bi2Pb2Se5,scf,9,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+12271,Ni2P2Se6,scf,8,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+12349,Sb2SnTe4,scf,9,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+12388,PbSb2Te4,scf,9,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+12553,Al2Mg2Se5,scf,7,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+12880,P2Pd2S6,scf,6,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+13638,Bi2PbTe4,other,12,6,gap; metals need RI_RS_RPA with SCF%SMEAR METHOD FERMI_DIRAC,1
+14372,Ba4Hg4Se8,other,16,16,gap; metals need RI_RS_RPA with SCF%SMEAR METHOD FERMI_DIRAC,1
+14825,F18Fe2Pb6,scf,8,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+15166,Ga2MgSe4,scf,8,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+15245,Cd6O24Se8,other,27,38,CPASSERT failed,1
+15305,C12Cu2N12,scf,7,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+15392,Bi2Pb2Te5,other,13,8,gap; metals need RI_RS_RPA with SCF%SMEAR METHOD FERMI_DIRAC,1
+15555,O26S2Zn8,scf,7,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+15945,K4O16V6,scf,7,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+16168,O20S2Zn8,scf,7,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+16347,C4Cu10O24,other,26,38,gap; metals need RI_RS_RPA with SCF%SMEAR METHOD FERMI_DIRAC,1
+16357,N4O16V6,other,20,26,gap; metals need RI_RS_RPA with SCF%SMEAR METHOD FERMI_DIRAC,1
+16749,Ga2Mg2S5,scf,7,1,please set the keyword IGNORE_CONVERGENCE_FAILURE.,1
+16775,O16Tl4V6,other,20,26,gap; metals need RI_RS_RPA with SCF%SMEAR METHOD FERMI_DIRAC,1
