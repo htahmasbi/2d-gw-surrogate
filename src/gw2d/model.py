@@ -1,3 +1,12 @@
+# TODO(model): GNN. Plan: (1) CGCNN and ALIGNN from scratch as references; (2) fine-tune a pretrained universal
+#   potential (MACE-MP-0, CHGNet, MatterSim) as encoder with a delta-to-PBE head; (3) treat the ~20 A vacuum
+#   correctly (periodic images, cutoff). Expect no gain over the tabular model at ~830 rows: re-evaluate at 10-20k.
+# TODO(model): uncertainty for active learning: deep ensembles or MC-dropout for the GNN, quantile/NGBoost or
+#   conformal prediction (MAPIE) for the tabular models, a Gaussian process on a low-dimensional input.
+# TODO(model): classifiers for "will this calculation fail / have no gap / need a large-memory node" to avoid
+#   spending core-hours on bad candidates (the 31 failures and 16 non-gapped runs are labelled in data/).
+# TODO(model): hyper-parameter search with nested CV (optuna); the HGB settings below are fixed by hand.
+# TODO(model): multi-task learning of gap + edges with a shared encoder.
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.multioutput import MultiOutputRegressor

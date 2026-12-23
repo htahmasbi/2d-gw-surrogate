@@ -5,7 +5,28 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+# TODO(data): the d10 labels (Zn, Cd, Hg, Cu, Ag, Au, Ga, In, Tl) are underestimated by ~0.8 eV on average with the
+#   current CP2K setup (comparison with C2DB, see the paper). They are kept and flagged here; replace them with the
+#   recomputed G0W0 / evGW0 labels (improved basis + pseudopotentials) and keep the old ones as dataset version v1.
 D10 = {"Zn", "Cd", "Hg", "Cu", "Ag", "Au", "Ga", "In", "Tl"}
+
+# anion order used in the paper to assign a family (first match wins; O before the halogens)
+ANION_ORDER = ["F", "O", "Cl", "Br", "I", "S", "Se", "Te", "N", "P", "As", "Sb", "Bi", "C", "H", "B"]
+FAMILY_OF = {"F": "fluoride", "Cl": "chloride", "Br": "bromide", "I": "iodide", "O": "oxide", "S": "sulfide",
+             "Se": "selenide", "Te": "telluride", "N": "pnictide", "P": "pnictide", "As": "pnictide", "Sb": "pnictide",
+             "Bi": "pnictide"}
+FAMILIES = ["fluoride", "chloride", "bromide", "iodide", "oxide", "sulfide", "selenide", "telluride", "pnictide", "other"]
+
+
+def anion_family(formula):
+    els = set(_elements(formula))
+    anion = next((a for a in ANION_ORDER if a in els), None)
+    return FAMILY_OF.get(anion, "other")
+
+
+def chemsys(formula):
+    """Chemical system (sorted element set), e.g. 'Br-Cu'. Used to group compounds that share all elements."""
+    return "-".join(sorted(set(_elements(formula))))
 
 
 def _elements(formula):
@@ -93,6 +114,17 @@ def build_dataset(data_dir, require_structure=True):
     df["d10"] = df["formula"].map(has_d10)
     df["elements"] = df["formula"].map(_elements)
     df["nelements"] = df["elements"].map(lambda x: len(set(x)))
+    df["family"] = df["formula"].map(anion_family)
+    df["chemsys"] = df["formula"].map(chemsys)
+
+    # a structure that failed and was resubmitted appears twice (e.g. mc2d-2142): keep the successful run
+    df = df.sort_values("status", key=lambda s: (s != "ok")).drop_duplicates("mc2d_id", keep="first").sort_index()
+
+    # TODO(data): a VBM above the vacuum level is unphysical (4 ternaries: MgAl2Se4, GeBi2Te4, Al2FeS4, SnBi2Se4); the
+    #   gap labels of such compounds may be fine, but their edges are not. Also decide how to treat polar layers
+    #   (vacuum level = average of both sides) and the 15 ternaries whose PBE gap differs from MC2D by > 0.25 eV.
+    df["vbm_unphysical"] = df["g0w0_soc_vbm"] > 0
+    df["usable_soc_edges"] = df["usable_soc_edges"] & ~df["vbm_unphysical"]
 
     if require_structure:
         df = df[df["has_structure"]].copy()

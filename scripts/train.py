@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# TODO(train): this script predates scripts/baselines.py. Port the multi-target (gap + edges) path to the
+#   repeated grouped CV of gw2d.evaluate, or delete the duplicate split/CV code here.
+# TODO(train): save the trained models (joblib) with their feature list and the data version, and add `predict`
+#   for a new structure (CIF/POSCAR): featurize -> PBE gap from a cheap DFT run or a PBE surrogate -> GW gap.
+# TODO(train): a PBE surrogate (structure -> PBE gap) so that the final model does not need a DFT run at all.
 import argparse
 import json
 import sys

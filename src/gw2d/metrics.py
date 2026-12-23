@@ -1,3 +1,6 @@
+# TODO(metrics): add the median absolute error, the 90th percentile of |error| and the fraction of rows within
+#   0.1 / 0.3 eV (the useful accuracy thresholds for screening), and a physically motivated error budget:
+#   the basis-set error of the labels is ~0.1 eV, so a model MAE below that is not meaningful.
 import numpy as np
 
 

@@ -3,6 +3,16 @@ from pymatgen.core import Composition, Structure
 
 # element properties (Z, group, period, X, atomic_mass, covalent_radius, row/col proxies)
 # minimal built-in table to avoid extra deps; enough for a baseline.
+#
+# TODO(features): replace this hand-typed table (it has errors, e.g. electronegativity 0 for noble gases and rounded
+#   values) by pymatgen/matminer element data, and add valence-electron counts, polarizability and ionic radii.
+# TODO(features): the structure features below (lattice parameters, volume, density) carry almost no information
+#   (CV MAE 0.345 with them vs 0.367 without); use local-environment descriptors instead: coordination numbers,
+#   bond lengths, SOAP or a GNN embedding. The thickness must be wrap-aware (see struct_features.csv).
+# TODO(features): PBE-derived descriptors that are already computed for every run and stored in AiiDA: orbital
+#   (PDOS) character of the band edges, direct-vs-indirect gap, band widths, effective masses, dielectric
+#   screening proxies (thickness, area per atom, ionic character).
+# TODO(features): C2DB-style 2D screening descriptors (e.g. the QEH-model polarizability) as a physical input.
 # fmt: (Z, group, period, electronegativity, atomic_mass, covalent_radius)
 _ELEM = {
     "H": (1, 1, 1, 2.20, 1.008, 0.31), "He": (2, 18, 1, 0.0, 4.003, 0.28),

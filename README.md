@@ -43,4 +43,29 @@ python scripts/train.py --targets gap+edges-soc --no-delta
 
 Targets/presets: `gap`, `gap-soc`, `edges`, `edges-soc`, `gap+edges`, `gap+edges-soc` (or explicit names like `g0w0_soc_gap g0w0_soc_vbm`). Edge rows are masked by reliability flags.
 
+## Baselines and evaluation (start here)
+
+Every model is judged against simple baselines under **repeated grouped cross-validation** (rows of the same formula,
+or chemical system with `--group-col chemsys`, are never split between train and test; the seed changes the folds):
+
+```bash
+python scripts/baselines.py --target gap-soc                 # all data
+python scripts/baselines.py --target gap-soc --exclude-d10   # without the known-underestimated d10 labels
+python -m pytest                                             # tests (no leakage, baselines, helpers)
+```
+
+Current numbers (G0W0+SOC gap, 831 labels, 5x5 grouped CV on formula, MAE in eV; from `scripts/baselines.py`):
+
+| model | MAE |
+|---|---|
+| G0W0 = PBE+SOC | 2.07 |
+| linear on PBE+SOC | 0.51 |
+| linear on PBE+SOC + anion family | 0.48 |
+| HGB (delta to PBE+SOC), PBE only | 0.53 |
+| HGB, PBE + composition | 0.37 |
+| HGB, PBE + composition + structure | 0.35 |
+
+The structure features (lattice parameters, density, thickness) add little; the PBE gap is the dominant input.
+The roadmap is in the docstring of `src/gw2d/__init__.py`; individual items are `TODO(...)` comments in the code.
+
 Current baseline: sklearn (ridge/HGB) on composition+structure+SCF features. The data/split/target layer is model-agnostic so a GNN (e.g. ALIGNN/Equiformer/MACE readout) can be plugged in on top of `structures.jsonl`.
