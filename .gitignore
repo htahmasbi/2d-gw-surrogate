@@ -10,3 +10,7 @@ wandb/
 checkpoints/
 runs/
 .DS_Store
+
+# editor swap files
+*.swp
+*.swo
