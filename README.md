@@ -66,6 +66,26 @@ Current numbers (G0W0+SOC gap, 831 labels, 5x5 grouped CV on formula, MAE in eV;
 | HGB, PBE + composition + structure | 0.35 |
 
 The structure features (lattice parameters, density, thickness) add little; the PBE gap is the dominant input.
+
+### Extrapolation and data size (`scripts/hard_splits.py`, `scripts/learning_curve.py`)
+
+MAE in eV, G0W0+SOC gap, all 831 labels (the numbers without the d10 compounds are within 0.01-0.03 eV of these):
+
+| split | linear PBE+SOC | linear + family | HGB PBE+comp | HGB + structure |
+|---|---|---|---|---|
+| grouped CV by formula | 0.51 | 0.48 | 0.37 | 0.35 |
+| grouped CV by chemical system | 0.51 | 0.48 | 0.37 | 0.34 |
+| train binary -> test ternary | 0.53 | 0.51 | 0.57 | 0.52 |
+| train ternary -> test binary | 0.51 | 0.43 | 0.40 | 0.39 |
+
+- Inside the training distribution the tabular model beats the linear fit by ~0.13 eV, but **from binary to ternary it
+  does not beat the linear model with a family offset**: what it learns is mostly chemistry-specific.
+- Leaving out a whole anion family costs 0.1-0.3 eV for the tabular models (fluorides are hardest, 0.63).
+- Learning curves (5-fold grouped CV): the linear models are saturated; the tabular models are **not**
+  (log-log slope -0.12 to -0.18 over the last three sizes). A naive power-law extrapolation of that slope from
+  665 to 10 000 training rows would give MAE ~0.22 eV; treat this as an order of magnitude, not a prediction (label noise
+  of ~0.1 eV from the basis set sets a floor).
+
 The roadmap is in the docstring of `src/gw2d/__init__.py`; individual items are `TODO(...)` comments in the code.
 
 Current baseline: sklearn (ridge/HGB) on composition+structure+SCF features. The data/split/target layer is model-agnostic so a GNN (e.g. ALIGNN/Equiformer/MACE readout) can be plugged in on top of `structures.jsonl`.

@@ -24,23 +24,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 warnings.filterwarnings("ignore")
 
-from sklearn.ensemble import HistGradientBoostingRegressor  # noqa: E402
-
-from gw2d.baselines import DeltaModel, IdentityBaseline, LinearBaseline  # noqa: E402
 from gw2d.data import build_dataset  # noqa: E402
 from gw2d.evaluate import cross_validate, format_table, summarize_cv  # noqa: E402
-from gw2d.featurize import composition_features, featurize_row  # noqa: E402
+from gw2d.registry import make_models  # noqa: E402
 
 TARGETS = {  # name -> (label column, mask column, PBE column used as baseline / input)
     "gap": ("g0w0_gap", "usable_gap", "scf_gap"),
     "gap-soc": ("g0w0_soc_gap", "usable_soc_gap", "scf_soc_gap"),
 }
-
-
-def hgb():
-    return HistGradientBoostingRegressor(max_depth=4, learning_rate=0.05, max_iter=500, min_samples_leaf=10,
-                                         l2_regularization=1e-3, early_stopping=True, validation_fraction=0.15,
-                                         random_state=0)
 
 
 def main():
@@ -68,21 +59,7 @@ def main():
     print(f"target={label} rows={len(df)} groups({args.group_col})={len(set(groups))} d10={int(df.d10.sum())} "
           f"ternary={int((df.nelements >= 3).sum())} cv={args.n_splits}x{args.n_repeats}")
 
-    # cached feature matrices (rows are looked up by the frame index)
-    comp = np.vstack([composition_features(f) for f in df.formula])
-    full = np.vstack([featurize_row(r, structs.get(r["structure_uuid"]))[0] for _, r in df.iterrows()])
-    pbe_col = df[pbe].to_numpy(dtype=float)[:, None]
-    X_pbe_comp = np.hstack([pbe_col, comp])
-
-    models = {
-        f"identity({pbe})": lambda: IdentityBaseline(pbe),
-        f"linear({pbe})": lambda: LinearBaseline(pbe),
-        f"linear({pbe}+family)": lambda: LinearBaseline(pbe, family=True),
-        f"linear({pbe}+family+slope)": lambda: LinearBaseline(pbe, family=True, family_slope=True),
-        f"hgb delta({pbe} only)": lambda: DeltaModel("hgb-pbe", hgb, lambda d: pbe_col[d.index], pbe),
-        f"hgb delta({pbe}+composition)": lambda: DeltaModel("hgb-comp", hgb, lambda d: X_pbe_comp[d.index], pbe),
-        f"hgb delta({pbe}+comp+structure)": lambda: DeltaModel("hgb-full", hgb, lambda d: full[d.index], pbe),
-    }
+    models = make_models(df, structs, pbe)
     subsets = {"d10": df["d10"].to_numpy(), "non-d10": ~df["d10"].to_numpy(),
                "binary": (df["nelements"] == 2).to_numpy(), "ternary": (df["nelements"] >= 3).to_numpy()}
     results = {}

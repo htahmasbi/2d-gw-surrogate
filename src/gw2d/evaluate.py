@@ -82,3 +82,41 @@ def format_table(results, subset="all"):
         lines.append(f"{name:42s} {r['n']:5d} {r['mae']:7.3f} {r['mae_std']:7.3f} {f'[{lo:.3f}, {hi:.3f}]':>16s} "
                      f"{r['rmse']:7.3f} {r['r2']:7.3f} {r['bias']:+7.3f}")
     return "\n".join(lines)
+
+
+def holdout_predict(model_factory, df, y, train_mask, test_mask):
+    """Fit on train_mask, predict test_mask. Returns an array (1, n) with NaN outside the test rows
+    (the shape expected by summarize_cv)."""
+    preds = np.full((1, len(df)), np.nan)
+    model = model_factory().fit(df[train_mask], y[train_mask])
+    preds[0, test_mask] = model.predict(df[test_mask])
+    return preds
+
+
+def learning_curve(model_factory, df, y, group_col="formula", fractions=(0.1, 0.2, 0.4, 0.7, 1.0),
+                   n_splits=5, n_repeats=5, seed=0):
+    """MAE as a function of the number of training rows.
+
+    For every repeat and fold the training groups are subsampled to a fraction of the groups; the test fold is
+    unchanged, so all fractions are evaluated on the same test rows. Returns {fraction: dict(n_train, mae (per repeat))}.
+    """
+    from .splits import grouped_repeated_kfold
+
+    groups = df[group_col].astype(str).to_numpy()
+    out = {f: {"n_train": [], "abs_err": [[] for _ in range(n_repeats)]} for f in fractions}
+    for rep, k, tr, te in grouped_repeated_kfold(df, group_col, n_splits, n_repeats, seed):
+        rng = np.random.default_rng(seed * 1000 + rep * 50 + k)
+        train_groups = np.unique(groups[tr])
+        order = rng.permutation(train_groups)
+        for f in fractions:
+            keep = set(order[: max(2, int(round(f * len(order))))])
+            sub = tr & np.array([g in keep for g in groups])
+            model = model_factory().fit(df[sub], y[sub])
+            out[f]["n_train"].append(int(sub.sum()))
+            out[f]["abs_err"][rep].append(np.abs(model.predict(df[te]) - y[te]))
+    result = {}
+    for f, d in out.items():
+        per_rep = [float(np.mean(np.concatenate(errs))) for errs in d["abs_err"]]
+        result[f] = {"n_train": float(np.mean(d["n_train"])), "mae": float(np.mean(per_rep)),
+                     "mae_std": float(np.std(per_rep, ddof=1)) if len(per_rep) > 1 else float("nan")}
+    return result
