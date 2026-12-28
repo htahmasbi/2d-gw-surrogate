@@ -14,3 +14,7 @@ runs/
 # editor swap files
 *.swp
 *.swo
+
+# virtual environments
+.venv/
+venv/

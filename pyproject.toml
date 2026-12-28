@@ -13,6 +13,7 @@ dependencies = ["numpy", "pandas", "scikit-learn", "pymatgen"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
+magpie = ["matminer"]
 # TODO(package): gnn = ["torch", "torch_geometric", "mace-torch"]; tracking = ["mlflow"]; uncertainty = ["mapie"]
 
 [tool.setuptools.packages.find]

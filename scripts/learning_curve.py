@@ -50,6 +50,7 @@ def main():
     y = df[label].to_numpy(dtype=float)
     models = make_models(df, structs, pbe)
     keep = [f"linear({pbe})", f"linear({pbe}+family)", f"hgb delta({pbe}+composition)", f"hgb delta({pbe}+comp+structure)"]
+    keep = [k for k in keep if k in models] + [k for k in (f"hgb delta({pbe}+magpie)", f"hgb delta({pbe}+magpie+structure)") if k in models]
     results = {}
     print(f"target={label} rows={len(df)} group={args.group_col} repeats={args.n_repeats}")
     for name in keep:

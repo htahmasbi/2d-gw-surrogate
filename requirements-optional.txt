@@ -1,0 +1,1 @@
+matminer  # Magpie composition features (src/gw2d/magpie.py); pip install -r requirements-optional.txt

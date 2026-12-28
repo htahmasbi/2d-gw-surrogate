@@ -64,8 +64,28 @@ Current numbers (G0W0+SOC gap, 831 labels, 5x5 grouped CV on formula, MAE in eV;
 | HGB (delta to PBE+SOC), PBE only | 0.53 |
 | HGB, PBE + composition | 0.37 |
 | HGB, PBE + composition + structure | 0.35 |
+| HGB, PBE + Magpie (132 composition features) | 0.34 |
+| HGB, PBE + Magpie + structure | 0.32 |
 
 The structure features (lattice parameters, density, thickness) add little; the PBE gap is the dominant input.
+
+### Magpie composition features (`src/gw2d/magpie.py`, optional: `pip install -r requirements-optional.txt`)
+
+[Magpie](https://doi.org/10.1038/npjcompumats.2016.28) (132 statistics of 22 elemental properties, via `matminer`)
+replaces the hand-written element table in `featurize.py` and **is the first change so far that improves
+extrapolation, not only in-distribution CV** (MAE in eV):
+
+| split | composition+structure (old) | Magpie+structure |
+|---|---|---|
+| grouped CV by formula | 0.35 | 0.32 |
+| train binary -> test ternary | 0.52 | **0.46** (bias +0.12 -> +0.02) |
+| train ternary -> test binary | 0.39 | 0.38 |
+
+Binary -> ternary is the first split where a tabular model (0.46) beats the linear-with-family baseline (0.51); the
+bias nearly vanishes. Use `--features magpie` equivalents are not wired into `scripts/train.py` yet (TODO below);
+for now use `scripts/baselines.py` / `scripts/hard_splits.py` / `scripts/learning_curve.py`, which pick up the Magpie
+models automatically when `matminer` is installed.
+
 
 ### Extrapolation and data size (`scripts/hard_splits.py`, `scripts/learning_curve.py`)
 
@@ -86,6 +106,6 @@ MAE in eV, G0W0+SOC gap, all 831 labels (the numbers without the d10 compounds a
   665 to 10 000 training rows would give MAE ~0.22 eV; treat this as an order of magnitude, not a prediction (label noise
   of ~0.1 eV from the basis set sets a floor).
 
-The roadmap is in the docstring of `src/gw2d/__init__.py`; individual items are `TODO(...)` comments in the code.
+The roadmap is in the docstring of `src/gw2d/__init__.py`; individual items are `TODO(...)` comments in the code. See `docs/GUIDE.md` for a step-by-step walkthrough of how to reproduce every number above.
 
 Current baseline: sklearn (ridge/HGB) on composition+structure+SCF features. The data/split/target layer is model-agnostic so a GNN (e.g. ALIGNN/Equiformer/MACE readout) can be plugged in on top of `structures.jsonl`.
