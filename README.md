@@ -82,9 +82,17 @@ extrapolation, not only in-distribution CV** (MAE in eV):
 | train ternary -> test binary | 0.39 | 0.38 |
 
 Binary -> ternary is the first split where a tabular model (0.46) beats the linear-with-family baseline (0.51); the
-bias nearly vanishes. Use `--features magpie` equivalents are not wired into `scripts/train.py` yet (TODO below);
-for now use `scripts/baselines.py` / `scripts/hard_splits.py` / `scripts/learning_curve.py`, which pick up the Magpie
-models automatically when `matminer` is installed.
+bias nearly vanishes.
+
+`scripts/train.py` (the older multi-target gap+edges script) also accepts `--features magpie` / `magpie+structure`:
+
+```bash
+python scripts/train.py --targets gap-soc --features magpie+structure --split cv --folds 5
+python scripts/train.py --targets gap+edges-soc --features magpie+structure --split cv --folds 5   # gap + VBM + CBM together
+```
+
+`scripts/baselines.py` / `scripts/hard_splits.py` / `scripts/learning_curve.py` (single-target, with bootstrap CIs
+and the hard splits) pick up the Magpie models automatically when `matminer` is installed.
 
 
 ### Extrapolation and data size (`scripts/hard_splits.py`, `scripts/learning_curve.py`)

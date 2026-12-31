@@ -97,6 +97,10 @@ def eval_split(df, X, Y, M, B, train_mask, test_mask, target_names, args):
         if args.delta:
             yt = yt + B[test_mask, j]; yp = yp + B[test_mask, j]
         return yt, yp, mm
+    # TODO(train): BUG - `incons` below is computed on the full test_mask-length arrays, not filtered by `m`, so a
+    #   single unmasked (nan) row in pg/pv/pc makes mae/rmse nan even though m.sum() > 0 (reproduce: --targets
+    #   gap+edges-soc --split cv, "edge-consistency" rows print nan regardless of --features). Filter pg/pv/pc by m
+    #   before computing incons.
     for gap_name, vbm_name, cbm_name in [("g0w0_gap","g0w0_vbm","g0w0_cbm"), ("g0w0_soc_gap","g0w0_soc_vbm","g0w0_soc_cbm")]:
         yg, pg, mg = get(gap_name); yv, pv, mv = get(vbm_name); yc, pc, mc = get(cbm_name)
         if yg is None or yv is None or yc is None:
@@ -119,7 +123,8 @@ def main():
     ap.add_argument("--no-delta", dest="delta", action="store_false")
     ap.set_defaults(delta=True)
     ap.add_argument("--model", default="hgb", choices=["hgb", "ridge"])
-    ap.add_argument("--features", default="composition+structure", choices=["composition", "structure", "composition+structure"])
+    ap.add_argument("--features", default="composition+structure",
+                    choices=["composition", "structure", "composition+structure", "magpie", "magpie+structure"])
     ap.add_argument("--split", default="random", choices=["random", "binary-to-ternary", "element-holdout", "cv"])
     ap.add_argument("--test-size", type=float, default=0.2)
     ap.add_argument("--holdout-elements", default="", help="Comma-separated elements for element-holdout")

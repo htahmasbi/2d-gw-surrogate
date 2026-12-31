@@ -1,6 +1,12 @@
 import numpy as np
 from pymatgen.core import Composition, Structure
 
+try:
+    from .magpie import magpie_feature_names, magpie_features
+    HAVE_MAGPIE = True
+except ImportError:  # matminer not installed (pip install -r requirements-optional.txt)
+    HAVE_MAGPIE = False
+
 # element properties (Z, group, period, X, atomic_mass, covalent_radius, row/col proxies)
 # minimal built-in table to avoid extra deps; enough for a baseline.
 #
@@ -101,11 +107,21 @@ STRUCT_NAMES = ["a", "b", "c", "alpha", "beta", "gamma", "volume", "area", "thic
 
 
 def featurize_row(row, struct_entry, mode="composition+structure"):
+    """mode is a '+'-separated combination of: composition, magpie, structure.
+
+    'composition' and 'magpie' are alternative composition descriptors (use one, not usually both); 'structure'
+    can be added to either. Unrecognized mode tokens are silently ignored (e.g. "magpie" alone skips composition).
+    """
     feats = []
     names = []
     if "composition" in mode:
         feats.append(composition_features(row["formula"]))
         names.extend(COMP_NAMES)
+    if "magpie" in mode:
+        if not HAVE_MAGPIE:
+            raise ImportError("mode='%s' needs matminer: pip install -r requirements-optional.txt" % mode)
+        feats.append(magpie_features(row["formula"]))
+        names.extend(magpie_feature_names())
     if "structure" in mode and struct_entry is not None:
         feats.append(structure_features(struct_entry["structure"]))
         names.extend(STRUCT_NAMES)
