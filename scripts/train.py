@@ -97,17 +97,17 @@ def eval_split(df, X, Y, M, B, train_mask, test_mask, target_names, args):
         if args.delta:
             yt = yt + B[test_mask, j]; yp = yp + B[test_mask, j]
         return yt, yp, mm
-    # TODO(train): BUG - `incons` below is computed on the full test_mask-length arrays, not filtered by `m`, so a
-    #   single unmasked (nan) row in pg/pv/pc makes mae/rmse nan even though m.sum() > 0 (reproduce: --targets
-    #   gap+edges-soc --split cv, "edge-consistency" rows print nan regardless of --features). Filter pg/pv/pc by m
-    #   before computing incons.
     for gap_name, vbm_name, cbm_name in [("g0w0_gap","g0w0_vbm","g0w0_cbm"), ("g0w0_soc_gap","g0w0_soc_vbm","g0w0_soc_cbm")]:
         yg, pg, mg = get(gap_name); yv, pv, mv = get(vbm_name); yc, pc, mc = get(cbm_name)
         if yg is None or yv is None or yc is None:
             continue
         m = mg & mv & mc
         if m.sum():
-            incons = (pc - pv) - pg
+            # fixed: pg/pv/pc (= preds + baseline) can be NaN at a row excluded by `m` (e.g. that target's own
+            # PBE baseline is missing there). incons must be computed on the rows selected by m, not the full
+            # test array, or a single such row made mae/rmse NaN even though m.sum() > 0 -- see
+            # tests/test_edge_consistency.py.
+            incons = (pc[m] - pv[m]) - pg[m]
             rows.append({"name": f"{gap_name} edge-consistency", "n": int(m.sum()),
                          "mae": float(np.mean(np.abs(incons))), "rmse": float(np.sqrt(np.mean(incons**2))),
                          "r2": float("nan"), "bias": float(np.mean(incons))})
